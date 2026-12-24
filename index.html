@@ -1,38 +1,47 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Leparakuo AI Studio</title></head>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leparakuo AI Studio</title></head>
 <body style="background:black;color:white;font-family:Arial;text-align:center;margin:0">
 <h1 style="color:#e50914">LEPARAKUO AI STUDIO</h1>
-<textarea id="i" placeholder="Your idea: Maasai warrior in Nairobi with lions" style="width:90%;padding:15px;background:#161616;color:white;border-radius:10px"></textarea><br><br>
-<input type="file" id="f" accept="image/*"><br><br>
-<button onclick="go()" style="background:#e50914;color:white;border:0;padding:15px;width:90%;border-radius:10px;font-size:17px">🎬 Create Script + Video</button>
-<p id="r" style="padding:15px;line-height:1.6"></p>
-<canvas id="c" width="720" height="1280" style="width:90%;border-radius:15px;background:#222"></canvas><br><br>
-<a id="d" style="display:none;background:white;color:black;padding:15px;border-radius:10px;text-decoration:none;font-weight:bold">⬇️ Download My Video</a>
-<br><br><br>
+<p style="color:#ccc">Upload 3-5 scene images. Get a movie trailer.</p>
+<textarea id="i" placeholder="A Maasai warrior in Nairobi with lions" style="width:90%;padding:15px;background:#161616;color:white;border-radius:10px"></textarea><br><br>
+<input type="file" id="f" accept="image/*" multiple><br><br>
+<button onclick="go()" style="background:#e50914;color:white;border:0;padding:15px;width:90%;border-radius:10px;font-size:17px">🎬 Create Movie Trailer</button>
+<p id="r" style="padding:15px;line-height:1.6;text-align:left"></p>
+<canvas id="c" width="720" height="1280" style="width:90%;border-radius:15px;background:#111"></canvas><br><br>
+<a id="d" style="display:none;background:white;color:black;padding:15px;border-radius:10px;text-decoration:none;font-weight:bold">⬇️ Download Trailer</a><br><br><br>
 <script>
-let img=new Image();
-document.getElementById('f').onchange=e=>{img.src=URL.createObjectURL(e.target.files[0])};
+let imgs=[];
+f.onchange=e=>{imgs=[...e.target.files].map(file=>{let im=new Image();im.src=URL.createObjectURL(file);return im});r.innerText=imgs.length+' scenes loaded ✅'};
+function wrap(x,t,y){let w=t.split(' '),l='',yy=y;for(let s of w){if((l+s).length>24){x.fillText(l,360,yy);yy+=48;l=''}l+=s+' '}x.fillText(l,360,yy)}
 function go(){
-let idea=document.getElementById('i').value||'A Maasai warrior in Nairobi with lions';
-let lines=[idea,'They laughed at him.','They doubted him.','But that night...','A legend was born.','TO BE CONTINUED'];
-document.getElementById('r').innerHTML='<b>SCRIPT:</b><br>'+lines.join('<br>')+'<br><br>#aifilm #kenya #maasai #fyp';
+if(!imgs.length){alert('Upload at least 1 image first');return}
+let idea=i.value||'A Maasai warrior in Nairobi with lions';
+let lines=[idea,'They laughed at him.','They doubted him.','But that night, Nairobi went dark.','And a legend was born.','TO BE CONTINUED'];
+r.innerHTML='<b>SCRIPT</b><br>'+lines.join('<br>');
 speechSynthesis.speak(new SpeechSynthesisUtterance(lines.join('. ')));
-let cv=document.getElementById('c'),x=cv.getContext('2d');
-let rec=new MediaRecorder(cv.captureStream(30));let chunks=[];
-rec.ondataavailable=e=>chunks.push(e.data);
-rec.onstop=()=>{let a=document.getElementById('d');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='leparakuo-film.webm';a.style.display='inline-block';a.innerText='⬇️ Download My Video'};
-rec.start();let t=0;
+let x=c.getContext('2d'),rec=new MediaRecorder(c.captureStream(30)),ch=[];
+rec.ondataavailable=e=>ch.push(e.data);
+rec.onstop=()=>{d.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));d.download='leparakuo-trailer.webm';d.style.display='inline-block'};
+rec.start();let t=0,total=imgs.length*90;
 let timer=setInterval(()=>{
+let scene=Math.min(Math.floor(t/90),imgs.length-1),p=(t%90)/90,im=imgs[scene];
+let zoom=scene%2?1.18-p*0.18:1+p*0.18;
+let panX=(scene%2?-1:1)*(p-0.5)*70, shake=(t>total-95&&t<total-75)?(Math.random()-0.5)*14:0;
 x.fillStyle='black';x.fillRect(0,0,720,1280);
-let z=1+t*0.004;
-if(img.src){x.drawImage(img,-360*(z-1),-640*(z-1),720*z,1280*z)}
-else{x.fillStyle='#e50914';x.font='bold 60px Arial';x.textAlign='center';x.fillText('LEPARAKUO',360,500)}
-x.fillStyle='rgba(0,0,0,0.65)';x.fillRect(0,1020,720,180);
-x.fillStyle='white';x.font='bold 42px Arial';x.textAlign='center';
-let line=lines[Math.min(Math.floor(t/50),lines.length-1)];
-x.fillText(line.substring(0,28),360,1110);
-t++;if(t>300){clearInterval(timer);rec.stop()}
-},33);
-}
+if(im.complete)x.drawImage(im,-360*(zoom-1)+panX+shake,-640*(zoom-1)+shake,720*zoom,1280*zoom);
+// rain
+x.strokeStyle='rgba(180,210,255,.45)';x.lineWidth=2;
+for(let k=0;k<70;k++){let rx=(k*97+t*18)%760,ry=(k*173+t*28)%1280;x.beginPath();x.moveTo(rx,ry);x.lineTo(rx-8,ry+28);x.stroke()}
+// lightning flash
+if(t%180>172){x.fillStyle='rgba(255,255,255,.35)';x.fillRect(0,0,720,1280)}
+// film grain
+for(let k=0;k<250;k++){x.fillStyle='rgba(255,255,255,'+Math.random()*0.12+')';x.fillRect(Math.random()*720,Math.random()*1280,2,2)}
+// cinema bars + subtitle
+x.fillStyle='black';x.fillRect(0,0,720,95);x.fillRect(0,1185,720,95);
+x.fillStyle='rgba(0,0,0,.72)';x.fillRect(0,1000,720,185);
+x.fillStyle='white';x.font='bold 40px Arial';x.textAlign='center';
+wrap(x,lines[Math.min(scene,5)],1085);
+x.fillStyle='#e50914';x.font='bold 28px Arial';x.fillText('LEPARAKUO AI FILMS',360,58);
+t++;if(t>=total){clearInterval(timer);rec.stop()}
+},33)}
 </script></body></html>
