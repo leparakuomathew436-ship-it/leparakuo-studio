@@ -1,29 +1,38 @@
 <!DOCTYPE html>
-<html><head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Leparakuo AI Studio</title>
-</head>
-<body style="background:black;color:white;font-family:Arial;margin:0;text-align:center">
-<h1 style="color:#e50914;font-size:42px;margin-top:50px">LEPARAKUO<br><span style="color:white">AI STUDIO</span></h1>
-<p style="color:#cccccc;padding:20px">🎬 Create Netflix-style AI films on your phone for TikTok and Instagram.</p>
-<button style="background:#e50914;color:white;border:0;padding:16px 32px;border-radius:10px;font-size:18px;font-weight:bold">▶ Start Creating</button>
-<div style="background:#161616;margin:20px;padding:20px;border-radius:15px;text-align:left">
-<h2>🔥 Trending Films</h2>
-<p>🎬 City of Shadows</p><p>👑 The Last King</p><p>🌃 Neon Future</p><p>🦸 Hero Rising</p>
-</div>
-<div style="background:#161616;margin:20px;padding:20px;border-radius:15px">
-<h2>🎬 Create Your Prompt</h2>
-<textarea id="i" placeholder="Your movie idea..." style="width:90%;padding:15px;background:black;color:white;border:1px solid gray;border-radius:10px"></textarea>
-<br><br>
-<select id="s" style="width:95%;padding:15px;background:black;color:white;border-radius:10px">
-<option>Netflix cinematic</option><option>Hollywood action</option><option>African epic</option><option>Sci-fi film</option>
-</select>
-<br><br>
-<button onclick="go()" style="background:#e50914;color:white;border:0;padding:16px;width:95%;border-radius:10px;font-size:18px;font-weight:bold">✨ Generate Prompt</button>
-<p id="r" style="line-height:1.6"></p>
-</div>
-<p style="color:gray">Made in Kenya 🇰🇪 © 2026</p>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leparakuo AI Studio</title></head>
+<body style="background:black;color:white;font-family:Arial;text-align:center;margin:0">
+<h1 style="color:#e50914">LEPARAKUO AI STUDIO</h1>
+<textarea id="i" placeholder="Your idea: Maasai warrior in Nairobi with lions" style="width:90%;padding:15px;background:#161616;color:white;border-radius:10px"></textarea><br><br>
+<input type="file" id="f" accept="image/*"><br><br>
+<button onclick="go()" style="background:#e50914;color:white;border:0;padding:15px;width:90%;border-radius:10px;font-size:17px">🎬 Create Script + Video</button>
+<p id="r" style="padding:15px;line-height:1.6"></p>
+<canvas id="c" width="720" height="1280" style="width:90%;border-radius:15px;background:#222"></canvas><br><br>
+<a id="d" style="display:none;background:white;color:black;padding:15px;border-radius:10px;text-decoration:none;font-weight:bold">⬇️ Download My Video</a>
+<br><br><br>
 <script>
-function go(){var i=document.getElementById('i').value||'A hero in Nairobi at sunset';var s=document.getElementById('s').value;document.getElementById('r').innerText='Copy this: '+i+', '+s+', ultra realistic, dramatic lighting, cinematic camera, 8K, vertical 9:16'}
-</script>
-</body></html>
+let img=new Image();
+document.getElementById('f').onchange=e=>{img.src=URL.createObjectURL(e.target.files[0])};
+function go(){
+let idea=document.getElementById('i').value||'A Maasai warrior in Nairobi with lions';
+let lines=[idea,'They laughed at him.','They doubted him.','But that night...','A legend was born.','TO BE CONTINUED'];
+document.getElementById('r').innerHTML='<b>SCRIPT:</b><br>'+lines.join('<br>')+'<br><br>#aifilm #kenya #maasai #fyp';
+speechSynthesis.speak(new SpeechSynthesisUtterance(lines.join('. ')));
+let cv=document.getElementById('c'),x=cv.getContext('2d');
+let rec=new MediaRecorder(cv.captureStream(30));let chunks=[];
+rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{let a=document.getElementById('d');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='leparakuo-film.webm';a.style.display='inline-block';a.innerText='⬇️ Download My Video'};
+rec.start();let t=0;
+let timer=setInterval(()=>{
+x.fillStyle='black';x.fillRect(0,0,720,1280);
+let z=1+t*0.004;
+if(img.src){x.drawImage(img,-360*(z-1),-640*(z-1),720*z,1280*z)}
+else{x.fillStyle='#e50914';x.font='bold 60px Arial';x.textAlign='center';x.fillText('LEPARAKUO',360,500)}
+x.fillStyle='rgba(0,0,0,0.65)';x.fillRect(0,1020,720,180);
+x.fillStyle='white';x.font='bold 42px Arial';x.textAlign='center';
+let line=lines[Math.min(Math.floor(t/50),lines.length-1)];
+x.fillText(line.substring(0,28),360,1110);
+t++;if(t>300){clearInterval(timer);rec.stop()}
+},33);
+}
+</script></body></html>
