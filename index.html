@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leparakuo Drama</title></head>
+<body style="background:#000;color:#fff;font-family:Arial;margin:0;text-align:center">
+<h1 style="color:#e50914">LEPARAKUO DRAMA</h1><p>Episode 1 free. Pay to unlock more.</p>
+<div style="background:#161616;margin:15px;padding:20px;border-radius:15px;text-align:left">
+<h2>🎬 Creator Mode</h2>
+<input id="keyBox" type="password" placeholder="fal API key" style="width:92%;padding:14px;border-radius:10px">
+<button id="saveBtn" style="width:100%;padding:14px;margin:10px 0;background:#333;color:#fff;border:0;border-radius:10px">Save Key</button>
+<input id="imgBox" type="file" accept="image/*" style="width:100%">
+<img id="prevImg" style="width:100%;border-radius:12px;margin-top:10px">
+<textarea id="promptBox" style="width:92%;height:90px;padding:14px;border-radius:10px;margin-top:10px">The monkey dances joyfully in center, jumping side to side, waving banana bunches, Kenyan village kids dance and clap around him in circle, laughing, dust rising, golden sunset, realistic motion, camera slowly circles them, keep same faces and clothes</textarea>
+<button id="makeBtn" style="width:100%;padding:18px;margin-top:15px;background:#e50914;color:#fff;border:0;border-radius:12px;font-size:18px;font-weight:bold">🔥 Create Realistic Episode - $0.28</button>
+<p id="statusBox" style="color:#ffcc00;font-weight:bold"></p>
+<video id="vidBox" controls playsinline style="width:100%;border-radius:12px"></video>
+<a id="dlBox" style="color:#fff"></a></div>
+<script>
+const $=id=>document.getElementById(id);let imageData="";
+$("keyBox").value=localStorage.getItem("falkey")||"";
+$("saveBtn").onclick=()=>{localStorage.setItem("falkey",$("keyBox").value.trim());$("statusBox").textContent="Key saved ✅ Now upload image";alert("Key saved ✅")};
+$("imgBox").onchange=e=>{let r=new FileReader();r.onload=()=>{imageData=r.result;$("prevImg").src=imageData;$("statusBox").textContent="Image ready ✅ Tap red button once"};r.readAsDataURL(e.target.files[0])};
+$("makeBtn").onclick=async()=>{
+ if(!$("keyBox").value.trim())return alert("Paste API key first");
+ if(!imageData)return alert("Upload image first");
+ localStorage.setItem("falkey",$("keyBox").value.trim());
+ $("statusBox").textContent="Sending to Hailuo... wait 2-4 min, don't close";
+ let h={"Authorization":"Key "+$("keyBox").value.trim(),"Content-Type":"application/json"};
+ try{
+  let res=await fetch("https://queue.fal.run/fal-ai/minimax/hailuo-2.3/standard/image-to-video",{method:"POST",headers:h,body:JSON.stringify({prompt:$("promptBox").value,image_url:imageData,duration:"6",resolution:"768P",prompt_optimizer:true})});
+  let job=await res.json();if(!job.status_url){$("statusBox").textContent="Error: "+JSON.stringify(job);return}
+  while(true){await new Promise(r=>setTimeout(r,5000));
+   let s=await (await fetch(job.status_url,{headers:h})).json();
+   $("statusBox").textContent="Status: "+s.status+" ... keep waiting";
+   if(s.status==="COMPLETED")break;
+   if(s.status==="FAILED"){$("statusBox").textContent="Failed, try again";return}}
+  let out=await (await fetch(job.response_url,{headers:h})).json();
+  $("vidBox").src=out.video.url;$("dlBox").href=out.video.url;$("dlBox").textContent="⬇ Download Episode";
+  $("statusBox").textContent="DONE 🔥 Video ready below";
+ }catch(e){$("statusBox").textContent="Error: "+e.message}
+};
+</script></body></html>
