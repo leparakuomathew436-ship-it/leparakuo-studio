@@ -1,39 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Leparakuo AI Studio</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#000;color:#fff}
-header{padding:20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:rgba(0,0,0,.9);z-index:10}
-.logo{color:#e50914;font-size:24px;font-weight:900;letter-spacing:1px}
-.logo span{color:#fff}
-.hero{padding:60px 20px;text-align:center;background:linear-gradient(rgba(0,0,0,.4),#000),url('https://images.unsplash.com/photo-1489599849927-2<!DOCTYPE html>
 <html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Leparakuo AI Studio</title>
-<style>
-body{background:#000;color:#fff;font-family:Arial;margin:0;text-align:center}
-h1{color:#e50914;font-size:38px;margin-top:60px}
-h1 span{color:#fff}
-p{color:#ccc;padding:0 20px;line-height:1.6}
-button{background:#e50914;color:#fff;border:0;padding:16px 30px;border-radius:10px;font-size:18px;font-weight:bold}
-.card{background:#161616;margin:15px;padding:20px;border-radius:15px;text-align:left}
-textarea,select{width:90%;padding:15px;margin:10px;background:#000;color:#fff;border:1px solid #333;border-radius:10px}
-#r{color:#fff;padding:20px;line-height:1.6}
-</style></head><body>
-<h1>LEPARAKUO<br><span>AI STUDIO</span></h1>
-<p>🎬 Create Netflix-style AI films on your phone for TikTok & Instagram.</p>
-<button onclick="document.getElementById('c').scrollIntoView()">▶ Start Creating</button>
-<div class="card"><h2>🔥 Trending</h2><p>City of Shadows<br>The Last King<br>Neon Future<br>Hero Rising</p></div>
-<div class="card" id="c"><h2>🎬 Create Prompt</h2>
-<textarea id="i" placeholder="Your movie idea..."></textarea>
-<select id="s"><option>Netflix cinematic</option><option>Hollywood action</option><option>African epic</option><option>Sci-fi film</option></select>
-<button style="width:90%" onclick="go()">✨ Generate</button>
-<div id="r"></div></div>
-<p>Made in Kenya 🇰🇪 © 2026</p>
+</head>
+<body style="background:black;color:white;font-family:Arial;margin:0;text-align:center">
+<h1 style="color:#e50914;font-size:42px;margin-top:50px">LEPARAKUO<br><span style="color:white">AI STUDIO</span></h1>
+<p style="color:#cccccc;padding:20px">🎬 Create Netflix-style AI films on your phone for TikTok and Instagram.</p>
+<button style="background:#e50914;color:white;border:0;padding:16px 32px;border-radius:10px;font-size:18px;font-weight:bold">▶ Start Creating</button>
+<div style="background:#161616;margin:20px;padding:20px;border-radius:15px;text-align:left">
+<h2>🔥 Trending Films</h2>
+<p>🎬 City of Shadows</p><p>👑 The Last King</p><p>🌃 Neon Future</p><p>🦸 Hero Rising</p>
+</div>
+<div style="background:#161616;margin:20px;padding:20px;border-radius:15px">
+<h2>🎬 Create Your Prompt</h2>
+<textarea id="i" placeholder="Your movie idea..." style="width:90%;padding:15px;background:black;color:white;border:1px solid gray;border-radius:10px"></textarea>
+<br><br>
+<select id="s" style="width:95%;padding:15px;background:black;color:white;border-radius:10px">
+<option>Netflix cinematic</option><option>Hollywood action</option><option>African epic</option><option>Sci-fi film</option>
+</select>
+<br><br>
+<button onclick="go()" style="background:#e50914;color:white;border:0;padding:16px;width:95%;border-radius:10px;font-size:18px;font-weight:bold">✨ Generate Prompt</button>
+<p id="r" style="line-height:1.6"></p>
+</div>
+<p style="color:gray">Made in Kenya 🇰🇪 © 2026</p>
 <script>
-function go(){let i=document.getElementById('i').value||'A hero in Nairobi at sunset';let s=document.getElementById('s').value;document.getElementById('r').innerText='Copy this: '+i+', '+s+', ultra realistic, dramatic lighting, cinematic camera, 8K, vertical 9:16'}
-</script></body></html>
+function go(){var i=document.getElementById('i').value||'A hero in Nairobi at sunset';var s=document.getElementById('s').value;document.getElementById('r').innerText='Copy this: '+i+', '+s+', ultra realistic, dramatic lighting, cinematic camera, 8K, vertical 9:16'}
+</script>
+</body></html>
