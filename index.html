@@ -1,47 +1,48 @@
-<!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leparakuo AI Studio</title></head>
-<body style="background:black;color:white;font-family:Arial;text-align:center;margin:0">
-<h1 style="color:#e50914">LEPARAKUO AI STUDIO</h1>
-<p style="color:#ccc">Upload 3-5 scene images. Get a movie trailer.</p>
-<textarea id="i" placeholder="A Maasai warrior in Nairobi with lions" style="width:90%;padding:15px;background:#161616;color:white;border-radius:10px"></textarea><br><br>
-<input type="file" id="f" accept="image/*" multiple><br><br>
-<button onclick="go()" style="background:#e50914;color:white;border:0;padding:15px;width:90%;border-radius:10px;font-size:17px">🎬 Create Movie Trailer</button>
-<p id="r" style="padding:15px;line-height:1.6;text-align:left"></p>
-<canvas id="c" width="720" height="1280" style="width:90%;border-radius:15px;background:#111"></canvas><br><br>
-<a id="d" style="display:none;background:white;color:black;padding:15px;border-radius:10px;text-decoration:none;font-weight:bold">⬇️ Download Trailer</a><br><br><br>
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leparakuo Drama</title></head>
+<body style="background:#000;color:#fff;font-family:Arial;margin:0;text-align:center">
+<h1 style="color:#e50914">LEPARAKUO DRAMA</h1>
+<p>Short drama. Episode 1 free. Pay to unlock more.</p>
+<div style="background:#161616;margin:15px;padding:20px;border-radius:15px;text-align:left">
+<h2>🎬 Creator Mode (only you)</h2>
+<p>1. Paste fal.ai API key. Saved only on this phone, never share.</p>
+<input id="key" type="password" placeholder="fal API key" style="width:92%;padding:14px;border-radius:10px">
+<button onclick="saveKey()" style="width:100%;padding:14px;margin:10px 0;background:#333;color:#fff;border:0;border-radius:10px">Save Key</button>
+<p>2. Upload episode image</p>
+<input id="img" type="file" accept="image/*" style="width:100%">
+<img id="prev" style="width:100%;border-radius:12px;margin-top:10px">
+<p>3. What happens in video?</p>
+<textarea id="prompt" style="width:92%;height:90px;padding:14px;border-radius:10px">The monkey dances joyfully in center, jumping side to side, waving banana bunches, Kenyan village kids dance and clap around him in circle, laughing, dust rising, golden sunset, realistic motion, camera slowly circles them, keep same faces and clothes</textarea>
+<button onclick="make()" style="width:100%;padding:18px;margin-top:15px;background:#e50914;color:#fff;border:0;border-radius:12px;font-size:18px;font-weight:bold">🔥 Create Realistic Episode - $0.28</button>
+<p id="status"></p>
+<video id="vid" controls playsinline style="width:100%;border-radius:12px"></video>
+<a id="dl" style="color:#fff"></a>
+</div>
+<div style="background:#161616;margin:15px;padding:20px;border-radius:15px">
+<h2>🔒 Episode 2</h2><p>Locked. Pay KSh 20 with M-Pesa to unlock.</p>
+<button style="padding:15px 30px;background:#00a651;color:#fff;border:0;border-radius:10px;font-weight:bold">Pay with M-Pesa</button>
+</div>
 <script>
-let imgs=[];
-f.onchange=e=>{imgs=[...e.target.files].map(file=>{let im=new Image();im.src=URL.createObjectURL(file);return im});r.innerText=imgs.length+' scenes loaded ✅'};
-function wrap(x,t,y){let w=t.split(' '),l='',yy=y;for(let s of w){if((l+s).length>24){x.fillText(l,360,yy);yy+=48;l=''}l+=s+' '}x.fillText(l,360,yy)}
-function go(){
-if(!imgs.length){alert('Upload at least 1 image first');return}
-let idea=i.value||'A Maasai warrior in Nairobi with lions';
-let lines=[idea,'They laughed at him.','They doubted him.','But that night, Nairobi went dark.','And a legend was born.','TO BE CONTINUED'];
-r.innerHTML='<b>SCRIPT</b><br>'+lines.join('<br>');
-speechSynthesis.speak(new SpeechSynthesisUtterance(lines.join('. ')));
-let x=c.getContext('2d'),rec=new MediaRecorder(c.captureStream(30)),ch=[];
-rec.ondataavailable=e=>ch.push(e.data);
-rec.onstop=()=>{d.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));d.download='leparakuo-trailer.webm';d.style.display='inline-block'};
-rec.start();let t=0,total=imgs.length*90;
-let timer=setInterval(()=>{
-let scene=Math.min(Math.floor(t/90),imgs.length-1),p=(t%90)/90,im=imgs[scene];
-let zoom=scene%2?1.18-p*0.18:1+p*0.18;
-let panX=(scene%2?-1:1)*(p-0.5)*70, shake=(t>total-95&&t<total-75)?(Math.random()-0.5)*14:0;
-x.fillStyle='black';x.fillRect(0,0,720,1280);
-if(im.complete)x.drawImage(im,-360*(zoom-1)+panX+shake,-640*(zoom-1)+shake,720*zoom,1280*zoom);
-// rain
-x.strokeStyle='rgba(180,210,255,.45)';x.lineWidth=2;
-for(let k=0;k<70;k++){let rx=(k*97+t*18)%760,ry=(k*173+t*28)%1280;x.beginPath();x.moveTo(rx,ry);x.lineTo(rx-8,ry+28);x.stroke()}
-// lightning flash
-if(t%180>172){x.fillStyle='rgba(255,255,255,.35)';x.fillRect(0,0,720,1280)}
-// film grain
-for(let k=0;k<250;k++){x.fillStyle='rgba(255,255,255,'+Math.random()*0.12+')';x.fillRect(Math.random()*720,Math.random()*1280,2,2)}
-// cinema bars + subtitle
-x.fillStyle='black';x.fillRect(0,0,720,95);x.fillRect(0,1185,720,95);
-x.fillStyle='rgba(0,0,0,.72)';x.fillRect(0,1000,720,185);
-x.fillStyle='white';x.font='bold 40px Arial';x.textAlign='center';
-wrap(x,lines[Math.min(scene,5)],1085);
-x.fillStyle='#e50914';x.font='bold 28px Arial';x.fillText('LEPARAKUO AI FILMS',360,58);
-t++;if(t>=total){clearInterval(timer);rec.stop()}
-},33)}
+let imageData="";
+key.value=localStorage.getItem("falkey")||"";
+function saveKey(){localStorage.setItem("falkey",key.value.trim());status.textContent="Key saved on this phone ✅"}
+img.onchange=()=>{let r=new FileReader();r.onload=()=>{imageData=r.result;prev.src=imageData};r.readAsDataURL(img.files[0])};
+async function make(){
+ if(!key.value)return alert("Paste API key first");
+ if(!imageData)return alert("Upload image first");
+ saveKey();status.textContent="Sending to Hailuo engine... wait 2-4 minutes, don't close";
+ let h={"Authorization":"Key "+key.value.trim(),"Content-Type":"application/json"};
+ let res=await fetch("https://queue.fal.run/fal-ai/minimax/hailuo-2.3/standard/image-to-video",{method:"POST",headers:h,body:JSON.stringify({prompt:prompt.value,image_url:imageData,duration:"6",resolution:"768P",prompt_optimizer:true})});
+ let job=await res.json();console.log(job);
+ if(!job.status_url){status.textContent="Error: "+JSON.stringify(job);return}
+ while(true){
+  await new Promise(r=>setTimeout(r,5000));
+  let s=await (await fetch(job.status_url,{headers:h})).json();
+  status.textContent="Status: "+s.status+" ...";
+  if(s.status==="COMPLETED")break;
+  if(s.status==="FAILED"){status.textContent="Failed, credits usually not charged";return}
+ }
+ let out=await (await fetch(job.response_url,{headers:h})).json();
+ let url=out.video.url;vid.src=url;dl.href=url;dl.textContent="⬇ Download Episode";status.textContent="DONE 🔥 Realistic video ready";
+}
 </script></body></html>
